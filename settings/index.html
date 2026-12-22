@@ -183,6 +183,8 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#daiquiridatalinksettings">daiquiri.datalink.settings</a>
         <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#datalink_services">DATALINK_SERVICES</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#datalink_adapter">DATALINK_ADAPTER</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#datalink_tables">DATALINK_TABLES</a>
@@ -314,6 +316,10 @@
         </ul>
     </li>
     </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../datalink/">DataLink</a>
                 </li>
               </ul>
               <ul>
@@ -830,12 +836,51 @@ query produces more records, the response is truncated to this limit and its
 VOTable includes a <code>QUERY_STATUS</code> of <code>OVERFLOW</code>.</p>
 <hr />
 <h2 id="daiquiridatalinksettings">daiquiri.datalink.settings</h2>
+<h4 id="datalink_services">DATALINK_SERVICES</h4>
+<p>Default:</p>
+<pre><code class="language-python">DATALINK_SERVICES = [
+    {
+        'column_name': None,
+        'path': '/',
+        'adapter': 'daiquiri.datalink.adapter.DefaultDatalinkAdapter',
+    },
+]
+</code></pre>
+<p>DataLink services connect an identifier from a discovery result with files,
+related resources, or services and return those links in a standard VOTable
+response. See the <a href="../datalink/">DataLink guide</a> for the current implementation
+details and a custom adapter example.</p>
+<p>Configure one entry for each DataLink service. Keep the root entry when adding
+a custom endpoint:</p>
+<pre><code class="language-python">DATALINK_SERVICES = [
+    {
+        'column_name': None,
+        'path': '/',
+        'adapter': 'daiquiri.datalink.adapter.DefaultDatalinkAdapter',
+    },
+    {
+        'adapter': 'config.datalink.NewIdDatalinkAdapter',
+        'path': '/new_id/',
+        'column_name': 'new_id',
+    },
+]
+</code></pre>
+<ul>
+<li><code>adapter</code>: path to the adapter class used by the DataLink service. A custom
+  adapter must inherit from <code>BaseDatalinkAdapter</code> and is instantiated without
+  arguments.</li>
+<li><code>path</code>: endpoint path for the DataLink service handled by the adapter.</li>
+<li><code>column_name</code>: name of the source/result column whose values identify the
+  resources served by this DataLink service. A matching result column receives
+  the corresponding DataLink service descriptor and identifier reference.</li>
+</ul>
+<hr />
 <h4 id="datalink_adapter">DATALINK_ADAPTER</h4>
-<p>Default: <code>'daiquiri.datalink.adapter.DefaultDatalinkAdapter'</code></p>
-<p>Sets the adapter class used by the Datalink service. A custom adapter can
-provide application-specific resource discovery, link rows, and view context.
-The configured class is imported and instantiated without arguments. It should
-inherit from <code>BaseDatalinkAdapter</code> and can use the supplied Datalink mixins.</p>
+<p>Default: <code>None</code></p>
+<p><strong>Deprecated:</strong> use the root (<code>'/'</code>) entry in <code>DATALINK_SERVICES</code> instead.</p>
+<p>For backward compatibility, setting <code>DATALINK_ADAPTER</code> overrides the adapter
+configured for the root service in <code>DATALINK_SERVICES</code> and emits a warning. See
+the <a href="../datalink/">DataLink guide</a> for the current adapter behavior.</p>
 <hr />
 <h4 id="datalink_tables">DATALINK_TABLES</h4>
 <p>Default: <code>[]</code></p>
@@ -853,12 +898,8 @@ in the form <code>schema_name.table_name</code>.</p>
     '#doi': 'The access_url points to the Digital Object Identifier (DOI) of the object.',
 }
 </code></pre>
-<p>Maps relative custom Datalink semantic identifiers to their descriptions. For
-each matching link row, the active Datalink adapter replaces the identifier
-with the URL of the site&rsquo;s semantics page plus that identifier. The bundled
-semantics-page views currently render the module&rsquo;s default mapping directly,
-so overriding this setting changes link expansion but not the descriptions
-shown on those pages.</p>
+<p>Maps relative custom Datalink semantic identifiers to their descriptions. See
+the <a href="../datalink/">DataLink guide</a> for the current semantics behavior.</p>
 <hr />
 <h2 id="daiquiricontactsettings">daiquiri.contact.settings</h2>
 <h4 id="announcement_message_filter">ANNOUNCEMENT_MESSAGE_FILTER</h4>
@@ -1389,7 +1430,7 @@ are registered.</p>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="../deployment/" class="btn btn-neutral float-left" title="Deployment"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../administration/" class="btn btn-neutral float-right" title="Administration">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../datalink/" class="btn btn-neutral float-right" title="DataLink">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -1415,7 +1456,7 @@ are registered.</p>
       <span><a href="../deployment/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../administration/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../datalink/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

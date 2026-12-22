@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>DataLink - Daiquiri documentation</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../style.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "DataLink";
+        var mkdocs_page_input_path = "datalink.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> Daiquiri documentation
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../deployment/">Deployment</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">DataLink</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#configure-a-custom-service">Configure a custom service</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#minimal-custom-adapter">Minimal custom adapter</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#ucd-metadata">UCD metadata</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#calling-the-endpoint">Calling the endpoint</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../administration/">Administration</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../release/">Release</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../management/">Management</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../advanced/">Advanced features</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../oai-metadata/">OAI Metadata</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">Daiquiri documentation</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">DataLink</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="custom-datalink-endpoints">Custom DataLink endpoints</h1>
+<p>This page explains how to add a custom DataLink endpoint to a Daiquiri
+application. It focuses on the new service configuration and custom adapter
+path.</p>
+<p>It does not document the root DataLink service (<code>path: '/'</code>). The root service
+currently combines several behaviors and is work in progress. Keep the root
+service in your configuration when adding a custom service. For the current
+root-service documentation, see the <a href="../settings/#daiquiridatalinksettings">DataLink settings</a>
+and the <a href="../administration/#notes-on-datalink">administration notes</a>.</p>
+<p>DataLink connects an identifier from a discovery result with a file, related
+resource, or service. Daiquiri returns these links using the IVOA DataLink
+protocol. See the <a href="https://www.ivoa.net/documents/DataLink/">official IVOA DataLink recommendation</a>.</p>
+<h2 id="configure-a-custom-service">Configure a custom service</h2>
+<p>Add a new entry to <code>DATALINK_SERVICES</code>. Keep the root entry and add the custom
+entry alongside it:</p>
+<pre><code class="language-python">DATALINK_SERVICES = [
+    {
+        'column_name': None,
+        'path': '/',
+        'adapter': 'daiquiri.datalink.adapter.DefaultDatalinkAdapter',
+    },
+    {
+        'adapter': 'config.datalink.NewIdDatalinkAdapter',
+        'path': '/new_id/',
+        'column_name': 'new_id',
+    },
+]
+</code></pre>
+<p>The three fields in the custom entry have separate responsibilities:</p>
+<ul>
+<li><code>adapter</code> is the import path of the adapter class used by the custom
+  endpoint. The class must inherit from <code>BaseDatalinkAdapter</code> and is
+  instantiated without arguments.</li>
+<li>
+<p><code>path</code> identifies the endpoint family handled by the adapter. A path such as
+  <code>'/new_id/'</code> creates:</p>
+</li>
+<li>
+<p><code>/datalink/new_id/links</code></p>
+</li>
+<li><code>/datalink/new_id/view</code></li>
+<li><code>/datalink/new_id/availability</code></li>
+<li>
+<p><code>/datalink/new_id/capabilities</code></p>
+</li>
+<li>
+<p><code>column_name</code> identifies the result column whose values are the identifiers
+  served by this custom endpoint. A matching result column receives the
+  DataLink service descriptor and identifier reference.</p>
+</li>
+</ul>
+<p>The endpoint family is independent of result-column linking. Setting
+<code>column_name</code> to <code>None</code> leaves the result-column association unset, but the
+configured endpoint and adapter still remain available.</p>
+<h2 id="minimal-custom-adapter">Minimal custom adapter</h2>
+<p>The following is an intentionally minimal adapter example. It contains only
+the <code>get_datalink_rows</code> method and is shown as a Markdown example; no Python
+file is added to the Daiquiri documentation repository.</p>
+<pre><code class="language-python">from daiquiri.datalink.adapter import BaseDatalinkAdapter
+
+
+class NewIdDatalinkAdapter(BaseDatalinkAdapter):
+    def get_datalink_rows(self, identifiers, **kwargs):
+        return [
+            [
+                identifier,
+                f'https://example.org/data/{identifier}.fits',
+                None,
+                None,
+                'Example FITS file',
+                '#this',
+                'application/fits',
+                None,
+            ]
+            for identifier in identifiers
+        ]
+</code></pre>
+<p><code>identifiers</code> contains the values requested through the DataLink <code>ID</code>
+parameter. Each returned row currently contains these values in order:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID</code></td>
+<td>Input identifier</td>
+</tr>
+<tr>
+<td><code>access_url</code></td>
+<td>URL of the linked data or service</td>
+</tr>
+<tr>
+<td><code>service_def</code></td>
+<td>Reference to a service descriptor, if applicable</td>
+</tr>
+<tr>
+<td><code>error_message</code></td>
+<td>Error text when the link cannot be created</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Human-readable description of the link</td>
+</tr>
+<tr>
+<td><code>semantics</code></td>
+<td>DataLink semantic identifier</td>
+</tr>
+<tr>
+<td><code>content_type</code></td>
+<td>MIME type of the linked content</td>
+</tr>
+<tr>
+<td><code>content_length</code></td>
+<td>Size of the linked content in bytes, if known</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>https://example.org/</code> URL is a placeholder. Replace it with the URL of
+the resource or service provided by the application.</p>
+<h2 id="ucd-metadata">UCD metadata</h2>
+<p>For a custom endpoint, <code>column_name</code> is the setting that associates a result
+column with the service. The UCD <code>meta.id;meta.ref</code> is used for automatic
+recognition of root-service identifier columns; root-service behavior is not
+covered by this guide.</p>
+<h2 id="calling-the-endpoint">Calling the endpoint</h2>
+<p>The custom links endpoint accepts one or more <code>ID</code> parameters:</p>
+<pre><code class="language-text">/datalink/new_id/links?ID=&lt;identifier&gt;
+</code></pre>
+<p>It returns a DataLink VOTable by default. JSON can be requested with
+<code>RESPONSEFORMAT=application/json</code>:</p>
+<pre><code class="language-text">/datalink/new_id/links?ID=&lt;identifier&gt;&amp;RESPONSEFORMAT=application/json
+</code></pre>
+<p>The <code>view</code> endpoint presents the links in a browser-oriented view. The
+<code>availability</code> and <code>capabilities</code> endpoints provide the corresponding VO
+service metadata.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../settings/" class="btn btn-neutral float-left" title="Settings"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../administration/" class="btn btn-neutral float-right" title="Administration">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../settings/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../administration/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
